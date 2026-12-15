@@ -17,23 +17,28 @@ public class SimulateBattleImpl implements SimulateBattle {
         List<Unit> playerUnits = new ArrayList<>(playerArmy.getUnits());
         List<Unit> computerUnits = new ArrayList<>(computerArmy.getUnits());
 
-        while (hasAlive(playerUnits) && hasAlive(computerUnits)) {
+        int playerAlive = countAlive(playerUnits);
+        int computerAlive = countAlive(computerUnits);
 
-            List<Unit> queue = new ArrayList<>();
-            for (Unit u : playerUnits) if (u.isAlive()) queue.add(u);
-            for (Unit u : computerUnits) if (u.isAlive()) queue.add(u);
-            queue.sort(Comparator.comparingInt(Unit::getBaseAttack).reversed());
+        while (playerAlive > 0 && computerAlive > 0) {
+            playerUnits.sort(Comparator.comparingInt(Unit::getBaseAttack).reversed());
+            computerUnits.sort(Comparator.comparingInt(Unit::getBaseAttack).reversed());
+
+            List<Unit> queue = buildQueue(playerUnits, computerUnits);
 
             for (Unit unit : queue) {
-                if (!unit.isAlive()) continue; // умер до своего хода — пропускаем
+                if (!unit.isAlive()) continue;
 
                 Unit target = unit.getProgram().attack();
                 if (target != null) {
                     printBattleLog.printBattleLog(unit, target);
+                    if (!target.isAlive()) {
+                        if (playerUnits.contains(target)) playerAlive--;
+                        else computerAlive--;
+                    }
                 }
 
-
-                if (!hasAlive(playerUnits) || !hasAlive(computerUnits)) break;
+                if (playerAlive == 0 || computerAlive == 0) break;
             }
 
             playerUnits.removeIf(u -> !u.isAlive());
@@ -41,10 +46,19 @@ public class SimulateBattleImpl implements SimulateBattle {
         }
     }
 
-    private boolean hasAlive(List<Unit> units) {
-        for (Unit u : units) {
-            if (u.isAlive()) return true;
+    private List<Unit> buildQueue(List<Unit> player, List<Unit> computer) {
+        List<Unit> queue = new ArrayList<>(player.size() + computer.size());
+        int max = Math.max(player.size(), computer.size());
+        for (int i = 0; i < max; i++) {
+            if (i < player.size()) queue.add(player.get(i));
+            if (i < computer.size()) queue.add(computer.get(i));
         }
-        return false;
+        return queue;
+    }
+
+    private int countAlive(List<Unit> units) {
+        int c = 0;
+        for (Unit u : units) if (u.isAlive()) c++;
+        return c;
     }
 }

@@ -13,7 +13,12 @@ public class GeneratePresetImpl implements GeneratePreset {
     @Override
     public Army generate(List<Unit> unitList, int maxPoints) {
 
-        List<Unit> types = new ArrayList<>(unitList);
+        List<Unit> types = new ArrayList<>();
+        for (Unit u : unitList) {
+            if (u != null && u.getCost() > 0) types.add(u);
+        }
+
+
         types.sort(Comparator
                 .comparingDouble((Unit u) -> (double) u.getBaseAttack() / u.getCost())
                 .thenComparingDouble(u -> (double) u.getHealth() / u.getCost())
@@ -25,10 +30,11 @@ public class GeneratePresetImpl implements GeneratePreset {
 
         for (Unit type : types) {
             int cost = type.getCost();
-            int canTake = Math.min(MAX_PER_TYPE, remaining / cost);
+            if (cost <= 0) continue;
 
+            int canTake = Math.min(MAX_PER_TYPE, remaining / cost);
             for (int i = 0; i < canTake; i++) {
-                result.add(copyUnit(type, i));
+                result.add(copyUnit(type));
             }
             remaining -= canTake * cost;
             totalPoints += canTake * cost;
@@ -36,16 +42,14 @@ public class GeneratePresetImpl implements GeneratePreset {
             if (remaining <= 0) break;
         }
 
-
         Army army = new Army(result);
         army.setPoints(totalPoints);
         return army;
     }
 
-
-    private Unit copyUnit(Unit u, int index) {
+    private Unit copyUnit(Unit u) {
         return new Unit(
-                u.getName() + " " + (index + 1),
+                u.getName(),
                 u.getUnitType(),
                 u.getHealth(),
                 u.getBaseAttack(),
