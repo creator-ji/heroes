@@ -28,13 +28,15 @@ public class UnitTargetPathFinderImpl implements UnitTargetPathFinder {
         }
 
         boolean[][] blocked = new boolean[WIDTH][HEIGHT];
-        for (Unit u : existingUnitList) {
-            if (u == null) continue;
-            if (u == attackUnit || u == targetUnit) continue;
-            int x = u.getxCoordinate();
-            int y = u.getyCoordinate();
-            if (x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT) {
-                blocked[x][y] = true;
+        if (existingUnitList != null) {
+            for (Unit u : existingUnitList) {
+                if (u == null || !u.isAlive()) continue;
+                if (u == attackUnit || u == targetUnit) continue;
+                int x = u.getxCoordinate();
+                int y = u.getyCoordinate();
+                if (x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT) {
+                    blocked[x][y] = true;
+                }
             }
         }
 
@@ -64,6 +66,11 @@ public class UnitTargetPathFinderImpl implements UnitTargetPathFinder {
                 int ny = cur.y + d[1];
                 if (nx < 0 || nx >= WIDTH || ny < 0 || ny >= HEIGHT) continue;
                 if (blocked[nx][ny] || closed[nx][ny]) continue;
+                if (d[0] != 0 && d[1] != 0) {
+                    boolean orth1 = blocked[cur.x + d[0]][cur.y];
+                    boolean orth2 = blocked[cur.x][cur.y + d[1]];
+                    if (orth1 && orth2) continue;
+                }
 
                 double step = (d[0] != 0 && d[1] != 0) ? Math.sqrt(2) : 1.0;
                 double tentativeG = gScore[cur.x][cur.y] + step;

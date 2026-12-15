@@ -12,6 +12,8 @@ public class SuitableForAttackUnitsFinderImpl implements SuitableForAttackUnitsF
     public List<Unit> getSuitableUnits(List<List<Unit>> unitsByRow, boolean isLeftArmyTarget) {
         List<Unit> result = new ArrayList<>();
 
+        if (unitsByRow == null) return result;
+
         for (List<Unit> row : unitsByRow) {
             if (row == null || row.isEmpty()) continue;
 
